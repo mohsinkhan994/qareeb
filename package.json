@@ -1,0 +1,21 @@
+{
+  "name": "qareeb",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "scripts": {
+    "dev:customer": "npm run dev --workspace @qareeb/customer",
+    "dev:admin": "npm run dev --workspace @qareeb/admin",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present",
+    "generate:api": "openapi-typescript -o packages/shared/src/api.generated.ts"
+  },
+  "devDependencies": {
+    "openapi-typescript": "^7.13.0"
+  }
+}

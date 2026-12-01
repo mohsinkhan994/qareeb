@@ -1,14 +1,14 @@
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException, Request
-from sqlalchemy import text
-from sqlalchemy.exc import SQLAlchemyError
+from fastapi import FastAPI
 
-from app.database import create_database_engine
+from app.core.database import create_database_engine
+from app.routers import health, product_finder
 
 
 @asynccontextmanager
-async def lifespan(app: FastAPI):
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     engine = create_database_engine()
     app.state.engine = engine
     try:
@@ -18,13 +18,5 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="Qareeb API", lifespan=lifespan)
-
-
-@app.get("/health")
-def health(request: Request) -> dict[str, str]:
-    try:
-        with request.app.state.engine.connect() as connection:
-            connection.execute(text("SELECT 1"))
-    except SQLAlchemyError:
-        raise HTTPException(status_code=503, detail="Database unavailable") from None
-    return {"status": "ok"}
+app.include_router(health.router)
+app.include_router(product_finder.router)

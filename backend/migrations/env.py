@@ -1,7 +1,7 @@
 from alembic import context
 
-from app.catalog import metadata
-from app.database import create_database_engine, database_url
+from app.core.database import create_database_engine, database_url
+from app.models import metadata
 
 
 if context.is_offline_mode():
