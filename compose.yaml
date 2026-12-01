@@ -1,0 +1,46 @@
+name: qareeb
+
+x-backend: &backend
+  image: qareeb-api:dev
+  environment:
+    DATABASE_URL: postgresql+psycopg://qareeb:qareeb@db:5432/qareeb
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: qareeb
+      POSTGRES_USER: qareeb
+      POSTGRES_PASSWORD: qareeb
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    <<: *backend
+    pull_policy: never
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    <<: *backend
+    build: ./backend
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:${QAREEB_API_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=2).close()"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  postgres-data:
